@@ -41,6 +41,11 @@ These are binding for the map explorer, from the skill's `ux-guidelines.csv`:
 - Hidden-gem marking uses a text label, never colour alone.
 - Empty states explain themselves; nothing renders as a blank area.
 - No emoji as icons. SVG only.
+- Map explorer (Task 4b) applies all five rules above: labelled `role="region"` with a
+  summary and a filter-synced feature table; deterministic pixel clustering with a
+  truthful count and link drill-down; wrapping filter links; no camera animation at all;
+  diamonds for hidden gems plus a text legend. Long labels are shortened on the map and
+  a collision resolver keeps them apart — verified by a rendered-scale e2e test.
 
 ## Deliberate override of the scroll-storytelling pattern
 
@@ -50,6 +55,5 @@ Complex booking". Recorded in ADR 0002 and in `MASTER.md`.
 
 ## Still to apply
 
-- Map explorer (Task 4b): the five rules above.
 - Dashboard density (`--density 8`) versus marketing pages (`--density 3`).
 - Pre-delivery checklist from `references/pro-rules.md` at Task 12.

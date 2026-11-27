@@ -12,6 +12,7 @@ const ENDPOINTS = [
   { method: "GET", path: "/api/v1/destinations/hidden", description: "Hidden gems only." },
   { method: "GET", path: "/api/v1/regions/coverage", description: "Province and district coverage report." },
   { method: "GET", path: "/api/v1/trails", description: "Walking routes." },
+  { method: "GET", path: "/api/v1/map/destinations", description: "Lightweight GeoJSON point features for map clients." },
   { method: "GET", path: "/api/v1/health", description: "Service health." },
 ];
 

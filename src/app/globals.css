@@ -131,6 +131,21 @@
     background: color-mix(in srgb, var(--color-background) 76%, transparent);
   }
 
+  /* Map surface: a fixed SVG aspect ratio prevents layout shift while the
+     * grid and ridge lines remain decorative, token-only and non-interactive. */
+  .destination-map {
+    aspect-ratio: 1000 / 620;
+  }
+
+  .destination-map__marker {
+    transition: opacity 150ms ease;
+    cursor: pointer;
+  }
+
+  .destination-map__marker:hover {
+    opacity: 0.85;
+  }
+
   .container-page {
     @apply mx-auto w-full max-w-6xl px-md;
   }
