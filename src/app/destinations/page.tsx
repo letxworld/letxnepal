@@ -10,7 +10,6 @@ import { Pagination, ResultsSummary } from "@/components/public/results-summary"
 import { PageBackdrop } from "@/components/public/page-backdrop";
 import { listDestinations } from "@/lib/destinations/repository";
 import { parseDestinationFilter } from "@/lib/destinations/filter";
-import { Suspense } from "react";
 
 export const metadata: Metadata = {
   title: "Destinations",

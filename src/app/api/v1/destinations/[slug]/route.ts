@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { notFound } from "next/navigation";
 import { getDestination } from "@/lib/destinations/repository";
 
 export const dynamic = "force-dynamic";

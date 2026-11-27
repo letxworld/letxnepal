@@ -15,7 +15,7 @@ import { useFilters } from "./filter-state";
  */
 export function ActiveFilterChips({ resultCount }: { resultCount: number }) {
   const router = useRouter();
-  const { filters, set, toggle, clear } = useFilters();
+  const { filters, clear } = useFilters();
   const [pending, startTransition] = useTransition();
   const [removed, setRemoved] = useState<string[]>([]);
 

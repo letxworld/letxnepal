@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { ACCESS_OPTIONS, REMOTENESS_OPTIONS, VISITATION_OPTIONS } from "@/lib/destinations/repository";
 import { DISTRICTS, PROVINCES } from "@/lib/nepal";
 import { cn } from "@/lib/cn";
-import { activeFilterCount, describeFilters, filtersToSearchParams } from "@/lib/destinations/filter-model";
+import { describeFilters, filtersToSearchParams } from "@/lib/destinations/filter-model";
 import { useFilters } from "./filter-state";
 
 /**

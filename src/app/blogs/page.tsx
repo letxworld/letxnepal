@@ -25,7 +25,7 @@ export default function BlogsIndexPage() {
         <h1 className="text-2xl font-semibold text-foreground">Journal</h1>
         <p className="mt-md text-base text-muted-foreground">
           Long-form writing about places in Nepal, authored by admins and guides and rendered as real
-          article pages with a "book hotels nearby" section. Publishing is not live yet.
+          article pages with a &ldquo;book hotels nearby&rdquo; section. Publishing is not live yet.
         </p>
       </header>
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { authorize, CAPABILITIES, type Actor, type Capability } from "../src/lib/auth/roles";
-import { isAudited, recordAudit, recordOrReject, safeMetadata, _readMemoryLog, _resetMemoryLog } from "../src/lib/auth/audit";
+import { isAudited, recordAudit, safeMetadata, _readMemoryLog, _resetMemoryLog } from "../src/lib/auth/audit";
 
 /**
  * The audit log is what makes provisioning and money movement answerable after the fact.

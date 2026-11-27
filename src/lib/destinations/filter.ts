@@ -11,7 +11,7 @@ import {
   districtById,
   provinceById,
 } from "@/lib/nepal";
-import { paginationSchema, parseListParam } from "@/lib/utils";
+import { parseListParam } from "@/lib/utils";
 
 /**
  * Destination filter contract.
@@ -22,17 +22,6 @@ import { paginationSchema, parseListParam } from "@/lib/utils";
  * 500 — except for the enumerated fields, where an invalid value is a client bug
  * and is reported as a 422 by the API layer.
  */
-
-const oneOf = <T extends readonly string[]>(values: T, field: string) =>
-  z
-    .string()
-    .optional()
-    .transform((raw, ctx): T[number] | undefined => {
-      if (raw === undefined || raw.trim() === "") return undefined;
-      if ((values as readonly string[]).includes(raw)) return raw as T[number];
-      ctx.addIssue({ code: "custom", message: `invalid ${field}: ${raw}` });
-      return z.NEVER;
-    });
 
 export const destinationFilterSchema = z
   .object({

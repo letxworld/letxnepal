@@ -25,7 +25,7 @@ export function ResultsSummary({
 export function Pagination({
   page,
   totalPages,
-  total,
+  total: _total,
   makeHref,
 }: {
   page: number;

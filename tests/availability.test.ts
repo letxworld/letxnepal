@@ -59,7 +59,7 @@ describe("availability schema", () => {
   });
 
   it("caps a bulk update at roughly a year", () => {
-    const days = Array.from({ length: 400 }, (_, i) => ({
+    const days = Array.from({ length: 400 }, () => ({
       date: `2027-01-01`,
       roomsAvailable: 1,
       priceMinor: 100,

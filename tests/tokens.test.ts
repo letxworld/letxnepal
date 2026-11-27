@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync, readdirSync, statSync, walk } from "./helpers/fs";
+import { readFileSync, statSync, walk } from "./helpers/fs";
 import { colors, contrastPairs, designSystem, fonts, spacing } from "@/lib/design-tokens";
 import tokens from "../design-system/letxnepal/tokens.json";
 

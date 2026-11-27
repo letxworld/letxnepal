@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { AvailabilityCalendar } from "@/components/org/availability-calendar";
 import { Card } from "@/components/ui/card";
 import { PageBackdrop } from "@/components/public/page-backdrop";
