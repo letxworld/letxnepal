@@ -106,8 +106,31 @@
 }
 
 @layer components {
-  /* Only the components this product needs. No decorative extras — the
-     product mandate is "only required buttons, only required decorations". */
+  /* Aurora backdrop: the design system's "Aurora UI" style, kept decorative.
+     It is painted from design tokens only, never raw colours, sits absolutely
+     inside a `relative isolate` section, and never takes pointer events. */
+  .aurora-backdrop {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: -1;
+    background: var(--color-background);
+  }
+
+  .aurora-backdrop__svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    opacity: 0.9;
+  }
+
+  /* A token-only veil keeps hero text above 4.5:1 against every ribbon colour
+     while letting the aurora read as an atmospheric, not invisible, backdrop. */
+  .aurora-veil {
+    background: color-mix(in srgb, var(--color-background) 76%, transparent);
+  }
+
   .container-page {
     @apply mx-auto w-full max-w-6xl px-md;
   }
