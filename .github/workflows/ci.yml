@@ -65,6 +65,8 @@ jobs:
 
       - name: Run browser journeys
         run: npm run test:e2e
+        env:
+          BLOG_ADMIN_TOKEN: e2e-test-token
 
       - name: Upload report
         if: always()

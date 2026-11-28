@@ -1,5 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// Dev-only token for the blog CMS e2e journey. CI overrides it explicitly.
+process.env.BLOG_ADMIN_TOKEN ??= "e2e-test-token";
+
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: false,
