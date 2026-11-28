@@ -8,6 +8,7 @@ const NAV = [
   { href: "/adventures", label: "Adventures" },
   { href: "/coverage", label: "Coverage" },
   { href: "/blogs", label: "Journal" },
+  { href: "/map", label: "Map" },
 ];
 
 export function SiteHeader() {
@@ -64,6 +65,7 @@ export function SiteFooter() {
             <li><Link href="/list-with-us">List a hotel or lodge</Link></li>
             <li><Link href="/list-with-us">List an agency</Link></li>
             <li><Link href="/api">Public API</Link></li>
+            <li><Link href="/admin/blogs">Journal editor</Link></li>
           </ul>
         </div>
       </div>
