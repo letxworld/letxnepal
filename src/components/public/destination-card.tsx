@@ -1,6 +1,8 @@
+import Image from "next/image";
 import Link from "next/link";
 import { AccessBadge, HiddenGemBadge, VisitationBadge } from "./hidden-gem-badge";
 import { districtName, provinceName } from "@/lib/destinations/repository";
+import { imageFor, imageSrc, IMAGE_ALT } from "@/lib/photos";
 import { isHiddenGem, type Remoteness } from "@/lib/nepal";
 import type { DestinationRecord } from "@/lib/destinations/repository";
 
@@ -26,8 +28,21 @@ export function DestinationCard({
   priority?: boolean;
 }) {
   const hidden = isHiddenGem(destination.visitationLevel, destination.hiddenGem);
+  const photo = imageFor(destination.slug, destination.district);
   const inner = (
     <>
+      {photo ? (
+        <div className="relative mb-sm aspect-[16/9] w-full overflow-hidden rounded-md bg-muted">
+          <Image
+            src={photo}
+            alt={IMAGE_ALT[imageSrc(photo)] ?? `${destination.name}, Nepal`}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+            className="object-cover transition-transform duration-300 hover:scale-[1.03]"
+          />
+        </div>
+      ) : null}
+
       <div className="mb-sm flex flex-wrap items-center gap-xs">
         <VisitationBadge level={destination.visitationLevel} />
         {hidden ? <HiddenGemBadge /> : null}

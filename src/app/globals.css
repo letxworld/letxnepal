@@ -114,8 +114,8 @@
     inset: 0;
     overflow: hidden;
     pointer-events: none;
-    z-index: -1;
-    background: var(--color-background);
+    z-index: 0;
+    background: transparent;
   }
 
   .aurora-backdrop__svg {
@@ -129,6 +129,21 @@
      while letting the aurora read as an atmospheric, not invisible, backdrop. */
   .aurora-veil {
     background: color-mix(in srgb, var(--color-background) 76%, transparent);
+  }
+
+  /* Photo scrim: darkens the lower third so white type clears 4.5:1 against
+     any photograph, without flattening the image. Pure token-derived colours. */
+  .hero-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--color-foreground) 92%, transparent) 0%,
+      color-mix(in srgb, var(--color-foreground) 70%, transparent) 38%,
+      color-mix(in srgb, var(--color-foreground) 22%, transparent) 100%
+    );
   }
 
   /* Map surface: a fixed SVG aspect ratio prevents layout shift while the

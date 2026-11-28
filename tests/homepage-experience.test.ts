@@ -39,11 +39,16 @@ describe("search-first hero", () => {
     expect(HOME).toMatch(/postcards/);
   });
 
-  it("does not use low-contrast primary text on the pale hero", () => {
-    // primary (#0EA5E9) on background (#F0F9FF) is only 2.6:1 — a WCAG AA
-    // failure. The eyebrow must use an approved high-contrast foreground.
-    expect(HOME).toMatch(/tracking-wide text-card-foreground/);
+  it("uses high-contrast white text on the photo scrim, not pale primary", () => {
+    // The hero is now a full-bleed photograph with a dark token-derived scrim,
+    // so white (card) text is the high-contrast choice. Primary sky blue on a
+    // light background was the old 2.6:1 failure this guard originally caught.
+    expect(HOME).toMatch(/tracking-wide text-card/);
     expect(HOME).not.toMatch(/tracking-wide text-primary/);
+    expect(HOME).toMatch(/hero-scrim/);
+    // Visual review found /90 body copy too faint over the photo. Full card
+    // white on the 92% foreground scrim is the readable, AA-safe choice.
+    expect(HOME).not.toMatch(/text-card\/(70|80|90)/);
   });
 });
 
