@@ -1,31 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Badge } from "@/components/ui/badge";
-import { EmptyState } from "@/components/ui/empty-state";
-import { HiddenGemBadge } from "@/components/public/hidden-gem-badge";
-import {
-  districtName,
-  getDestination,
-  getDestinationsByProvince,
-  provinceName,
-} from "@/lib/destinations/repository";
-import { isHiddenGem } from "@/lib/nepal";
+import { readContent } from "@/lib/content/file-store.server";
+import { districtById, provinceById } from "@/lib/nepal";
 
-const REMOTENESS_LABEL: Record<string, string> = {
-  easy: "Easy access",
-  moderate: "Moderate",
-  remote: "Remote",
-  very_remote: "Very remote",
-};
-
-const ACCESS_LABEL: Record<string, string> = {
-  road: "Motorable road",
-  jeep: "Jeep track",
-  trail: "Walking trail only",
-  flight: "Domestic flight",
-  boat: "Boat",
-};
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -33,163 +12,75 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const destination = getDestination(slug);
-  if (!destination) return { title: "Destination not found" };
-  return {
-    title: destination.name,
-    description: destination.summary,
-    alternates: { canonical: `/destinations/${destination.slug}` },
-    openGraph: { title: destination.name, description: destination.summary },
-  };
+  const place = readContent().destinations.find((entry) => entry.slug === slug);
+  if (!place) return { title: "Destination not found" };
+  return { title: place.name, description: place.summary, alternates: { canonical: `/destinations/${place.slug}` } };
 }
 
-export default async function DestinationDetailPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function DestinationPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const destination = getDestination(slug);
-  if (!destination) notFound();
+  const state = readContent();
+  const place = state.destinations.find((entry) => entry.slug === slug);
+  if (!place) notFound();
 
-  const hidden = isHiddenGem(destination.visitationLevel, destination.hiddenGem);
-  const nearby = getDestinationsByProvince(destination.province).filter(
-    (entry) => entry.slug !== destination.slug,
-  );
-
-  const facts = [
-    { label: "Province", value: `${provinceName(destination.province)} (Province ${destination.province === "KOSHI" ? 1 : destination.province === "MADHESH" ? 2 : destination.province === "BAGMATI" ? 3 : destination.province === "GANDAKI" ? 4 : destination.province === "LUMBINI" ? 5 : destination.province === "KARNALI" ? 6 : 7})` },
-    { label: "District", value: districtName(destination.district) },
-    { label: "Elevation", value: `${destination.elevationM.toLocaleString()} m` },
-    { label: "Remoteness", value: REMOTENESS_LABEL[destination.remoteness] ?? destination.remoteness },
-    { label: "Access", value: ACCESS_LABEL[destination.accessLevel] ?? destination.accessLevel },
-    { label: "Nearest settlement", value: destination.nearestSettlement },
-    { label: "Permit required", value: destination.permitRequired ? "Yes" : "No" },
-    {
-      label: "Best season",
-      value: destination.bestSeason.length ? destination.bestSeason.join(", ") : "Year round",
-    },
-  ];
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "TouristDestination",
-    name: destination.name,
-    alternateName: destination.nepaliName,
-    description: destination.summary,
-    containedInPlace: { "@type": "AdministrativeArea", name: provinceName(destination.province) },
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: destination.latitude,
-      longitude: destination.longitude,
-      elevation: destination.elevationM,
-    },
-    publicAccess: true,
-  };
+  const stories = state.pins.destinations.includes(place.slug)
+    ? "Pinned by the admin as a place to see first."
+    : "Added by our admins.";
 
   return (
-    <article className="space-y-2xl">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-
-      <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
-        <Link href="/destinations" className="hover:underline">
-          Destinations
+    <article className="mx-auto max-w-3xl space-y-lg">
+      <header className="space-y-md">
+        <Link href="/destinations" className="text-sm font-medium text-foreground underline-offset-4 hover:underline">
+          ← All destinations
         </Link>
-        <span aria-hidden="true"> / </span>
-        <span className="text-foreground">{destination.name}</span>
-      </nav>
-
-      <header className="max-w-3xl">
-        <div className="mb-sm flex flex-wrap items-center gap-xs">
-          {hidden ? <HiddenGemBadge /> : null}
-          <Badge tone={destination.visitationLevel === "iconic" ? "primary" : "muted"}>
-            {destination.visitationLevel.replace("_", " ")}
-          </Badge>
-          {destination.permitRequired ? <Badge tone="outline">Permit required</Badge> : null}
-        </div>
-        <h1 className="text-3xl font-semibold text-foreground">
-          {destination.name}
-          <span className="ml-sm text-xl font-normal text-muted-foreground">
-            {destination.nepaliName}
-          </span>
+        <h1 className="text-3xl font-semibold text-foreground sm:text-4xl">
+          {place.name}{" "}
+          <span className="text-xl font-normal text-muted-foreground">{place.nepaliName}</span>
         </h1>
-        <p className="mt-md text-base text-muted-foreground">{destination.summary}</p>
+        <p className="text-base text-muted-foreground">{place.summary}</p>
+        <p className="text-sm text-accent">{stories}</p>
       </header>
 
-      <section aria-labelledby="facts-heading">
-        <h2 id="facts-heading" className="mb-md text-lg font-semibold text-foreground">
-          Practical information
-        </h2>
-        <dl className="card grid gap-md sm:grid-cols-2 lg:grid-cols-4">
-          {facts.map((fact) => (
-            <div key={fact.label}>
-              <dt className="text-xs text-muted-foreground">{fact.label}</dt>
-              <dd className="mt-xs text-sm font-medium text-card-foreground">{fact.value}</dd>
-            </div>
-          ))}
-        </dl>
-        {!destination.coordinatesVerified ? (
-          <p className="mt-sm text-xs text-muted-foreground">
-            Map coordinates are approximate and not yet verified.
-          </p>
-        ) : null}
-      </section>
-
-      <section aria-labelledby="why-heading">
-        <h2 id="why-heading" className="mb-md text-lg font-semibold text-foreground">
-          Why it is hidden
-        </h2>
-        <p className="max-w-3xl text-base text-muted-foreground">{destination.whyHidden}</p>
-      </section>
-
-      <section aria-labelledby="community-heading">
-        <h2 id="community-heading" className="mb-md text-lg font-semibold text-foreground">
-          Local community
-        </h2>
-        <div className="card max-w-3xl">
-          <p className="text-base text-card-foreground">{destination.localCommunity}</p>
-          {destination.localHouseholdsSupported > 0 ? (
-            <p className="mt-sm text-sm text-muted-foreground">
-              Staying here is estimated to support {destination.localHouseholdsSupported.toLocaleString()}{" "}
-              local households through homestays, guides and suppliers.
-            </p>
-          ) : null}
+      <dl className="grid gap-md sm:grid-cols-2">
+        <div className="card">
+          <dt className="text-xs text-muted-foreground">Province</dt>
+          <dd className="mt-xs text-lg font-medium text-card-foreground">
+            {provinceById(place.province)?.name ?? place.province}
+          </dd>
         </div>
-      </section>
-
-      {nearby.length > 0 ? (
-        <section aria-labelledby="nearby-heading">
-          <h2 id="nearby-heading" className="mb-md text-lg font-semibold text-foreground">
-            Also in {provinceName(destination.province)}
-          </h2>
-          <ul className="grid gap-md sm:grid-cols-2 lg:grid-cols-3">
-            {nearby.slice(0, 3).map((entry) => (
-              <li key={entry.slug}>
-                <Link
-                  href={`/destinations/${entry.slug}`}
-                  className="card block transition-colors hover:border-primary"
-                >
-                  <p className="text-base font-medium text-card-foreground">{entry.name}</p>
-                  <p className="mt-xs text-sm text-muted-foreground line-clamp-2">{entry.summary}</p>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : (
-        <EmptyState
-          title="No other destinations listed in this province yet"
-          description="This is the first entry. Coverage like this is the gap the platform exists to close."
-          action={
-            <Link href="/coverage" className="btn-secondary">
-              See coverage gaps
+        <div className="card">
+          <dt className="text-xs text-muted-foreground">District</dt>
+          <dd className="mt-xs text-lg font-medium text-card-foreground">
+            {districtById(place.district)?.name ?? place.district}
+          </dd>
+        </div>
+        <div className="card">
+          <dt className="text-xs text-muted-foreground">Coordinates</dt>
+          <dd className="mt-xs text-sm text-card-foreground">
+            {place.latitude.toFixed(4)}, {place.longitude.toFixed(4)}
+          </dd>
+        </div>
+        <div className="card">
+          <dt className="text-xs text-muted-foreground">On the map</dt>
+          <dd className="mt-xs">
+            <Link href={`/map?destination=${place.slug}`} className="text-sm font-medium text-foreground underline-offset-4 hover:underline">
+              Find this place →
             </Link>
-          }
-        />
-      )}
+          </dd>
+        </div>
+      </dl>
+
+      <section className="card" aria-labelledby="map-link-heading">
+        <h2 id="map-link-heading" className="text-lg font-semibold text-card-foreground">
+          See {place.name} in context
+        </h2>
+        <p className="mt-xs text-sm text-muted-foreground">
+          Open the map to see where this destination sits among the other places our admins added.
+        </p>
+        <Link href={`/map?destination=${place.slug}`} className="btn-secondary mt-md">
+          Open the map
+        </Link>
+      </section>
     </article>
   );
 }

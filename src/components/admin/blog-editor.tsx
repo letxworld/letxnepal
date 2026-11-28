@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { DESTINATIONS } from "@/data/destinations";
 import type { BlogPost } from "@/lib/blog/store";
+import type { ContentState } from "@/lib/content/store";
 
 /**
  * Admin HTML editor.
@@ -14,10 +14,10 @@ import type { BlogPost } from "@/lib/blog/store";
  */
 type Status = { kind: "idle" } | { kind: "success"; message: string } | { kind: "error"; message: string };
 
-export function BlogEditor({ initialPosts }: { initialPosts: BlogPost[] }) {
+export function BlogEditor({ initialPosts, content }: { initialPosts: BlogPost[]; content: ContentState }) {
   const [token, setToken] = useState("");
   const [title, setTitle] = useState("");
-  const [destinationSlug, setDestinationSlug] = useState(DESTINATIONS[0]?.slug ?? "");
+  const [destinationSlug, setDestinationSlug] = useState(content.destinations[0]?.slug ?? "");
   const [html, setHtml] = useState("<h2>The story</h2><p>Write the page here.</p>");
   const [posts, setPosts] = useState(initialPosts);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
@@ -89,16 +89,17 @@ export function BlogEditor({ initialPosts }: { initialPosts: BlogPost[] }) {
           </div>
 
           <div>
-            <label htmlFor="post-destination" className="label">Destination</label>
+            <label htmlFor="post-destination" className="label">Destination (optional)</label>
             <select
               id="post-destination"
               value={destinationSlug}
               onChange={(event) => setDestinationSlug(event.target.value)}
               className="input"
             >
-              {DESTINATIONS.map((destination) => (
+              <option value="">No destination</option>
+              {content.destinations.map((destination) => (
                 <option key={destination.slug} value={destination.slug}>
-                  {destination.name} · {destination.district}
+                  {destination.name}
                 </option>
               ))}
             </select>

@@ -2,18 +2,15 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 const NAV = [
-  { href: "/destinations", label: "Destinations" },
-  { href: "/destinations/hidden", label: "Hidden gems" },
-  { href: "/trails", label: "Trails" },
-  { href: "/adventures", label: "Adventures" },
-  { href: "/coverage", label: "Coverage" },
-  { href: "/blogs", label: "Journal" },
+  { href: "/blogs", label: "Blogs" },
+  { href: "/packages", label: "Packages" },
   { href: "/map", label: "Map" },
+  { href: "/alert", label: "Alert" },
 ];
 
 export function SiteHeader() {
   return (
-    <header className="border-b border-border bg-card">
+    <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur">
       <div className="container-page flex min-h-[64px] flex-wrap items-center justify-between gap-sm py-sm">
         <Link
           href="/"
@@ -48,31 +45,29 @@ export function SiteFooter() {
         <div>
           <p className="text-base font-semibold text-foreground">letxNepal</p>
           <p className="mt-xs text-sm text-muted-foreground">
-            A national platform for discovering Nepal, with the hidden and remote places first.
+            A platform for discovering Nepal, built around the places our admins choose to share.
           </p>
         </div>
         <nav aria-label="Footer">
           <p className="mb-xs text-sm font-medium text-foreground">Explore</p>
           <ul className="space-y-xs text-sm text-muted-foreground">
-            <li><Link href="/destinations">All destinations</Link></li>
-            <li><Link href="/destinations/hidden">Hidden gems</Link></li>
-            <li><Link href="/coverage">Coverage by province</Link></li>
+            <li><Link href="/blogs">Blogs</Link></li>
+            <li><Link href="/packages">Packages</Link></li>
+            <li><Link href="/map">Map</Link></li>
+            <li><Link href="/alert">Travel alerts</Link></li>
           </ul>
         </nav>
-        <div>
-          <p className="mb-xs text-sm font-medium text-foreground">For partners</p>
+        <nav aria-label="Administration">
+          <p className="mb-xs text-sm font-medium text-foreground">Manage</p>
           <ul className="space-y-xs text-sm text-muted-foreground">
-            <li><Link href="/list-with-us">List a hotel or lodge</Link></li>
-            <li><Link href="/list-with-us">List an agency</Link></li>
-            <li><Link href="/api">Public API</Link></li>
-            <li><Link href="/admin/blogs">Journal editor</Link></li>
+            <li><Link href="/admin/blogs">Blog editor</Link></li>
+            <li><Link href="/admin/content">Content editor</Link></li>
           </ul>
-        </div>
+        </nav>
       </div>
       <div className="border-t border-border py-sm">
         <p className="container-page text-xs text-muted-foreground">
-          Coordinates are approximate and for trip planning only. Verify access, permits and conditions
-          before travel.
+          Coordinates are approximate and for trip planning only. Verify access and permits before travel.
         </p>
       </div>
     </footer>

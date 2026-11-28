@@ -1,14 +1,10 @@
 /**
- * Blog post domain: one page per destination, authored as HTML by a blog-scoped
- * Admin, sanitised at every write boundary.
- *
- * The store is an injected interface so the domain logic has no I/O. Today the
- * app supplies a JSON-file store under .data/; Postgres can replace it without
- * touching validation, authorisation or sanitisation.
+ * Blog post domain: free-form admin-authored HTML, sanitised at every write
+ * boundary. Posts are no longer required to belong to a seeded destination;
+ * an admin may optionally name a destination for context.
  */
 import { authorize, type Actor } from "@/lib/auth/roles";
 import { htmlToText, sanitizeHtml } from "@/lib/content/sanitize";
-import { getDestination } from "@/lib/destinations/repository";
 
 export type BlogPostStatus = "draft" | "published";
 
@@ -56,9 +52,6 @@ function slugify(title: string): string {
 function validate(input: PostInput, store: BlogStore): string | null {
   const title = input.title?.trim() ?? "";
   if (title.length < 3) return "A title of at least 3 characters is required.";
-  if (!getDestination(input.destinationSlug)) {
-    return "Every blog page belongs to an existing destination.";
-  }
   if (store.get(slugify(title))) return "A post with that title already exists.";
   return null;
 }
@@ -73,7 +66,7 @@ export function createPost(actor: Actor, store: BlogStore, input: PostInput): Re
   const post: BlogPost = {
     slug: slugify(input.title.trim()),
     title: input.title.trim(),
-    destinationSlug: input.destinationSlug,
+    destinationSlug: input.destinationSlug ?? "",
     html,
     summary: htmlToText(html, 200),
     status: "draft",
@@ -94,13 +87,9 @@ export function updatePost(
   if (!canWrite(actor)) return { ok: false, error: "Not authorised to write blog content." };
   const existing = store.get(slug);
   if (!existing) return { ok: false, error: "Post not found." };
-  if (patch.destinationSlug && !getDestination(patch.destinationSlug)) {
-    return { ok: false, error: "Every blog page belongs to an existing destination." };
-  }
 
   // Re-sanitise on every write. Stored HTML is never trusted as input.
-  const rawHtml = patch.html ?? existing.html;
-  const html = sanitizeHtml(rawHtml);
+  const html = sanitizeHtml(patch.html ?? existing.html);
   const title = patch.title?.trim() ?? existing.title;
   if (title.length < 3) return { ok: false, error: "A title of at least 3 characters is required." };
 

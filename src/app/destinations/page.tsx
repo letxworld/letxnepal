@@ -1,105 +1,120 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DestinationCard } from "@/components/public/destination-card";
-import { DestinationFilter } from "@/components/public/filters/destination-filter";
-import { ActiveFilterChips } from "@/components/public/filters/active-filter-chips";
-import { FilterProvider } from "@/components/public/filters/filter-state";
-import { filtersFromSearchParams } from "@/lib/destinations/filter-model";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Pagination, ResultsSummary } from "@/components/public/results-summary";
-import { PageBackdrop } from "@/components/public/page-backdrop";
-import { listDestinations } from "@/lib/destinations/repository";
-import { parseDestinationFilter } from "@/lib/destinations/filter";
+import { readContent } from "@/lib/content/file-store.server";
+import { districtById, provinceById, DISTRICTS, PROVINCES } from "@/lib/nepal";
 
 export const metadata: Metadata = {
   title: "Destinations",
-  description:
-    "Browse destinations across all seven provinces of Nepal. Filter by remoteness, access, permits and how well known a place is.",
+  description: "Find admin-authored destinations by province, district and place name.",
   alternates: { canonical: "/destinations" },
 };
 
-function buildHref(params: URLSearchParams, page: number) {
-  const next = new URLSearchParams(params);
-  if (page <= 1) next.delete("page");
-  else next.set("page", String(page));
-  const qs = next.toString();
-  return qs ? `/destinations?${qs}` : "/destinations";
-}
+export const dynamic = "force-dynamic";
 
+/**
+ * The one destination search surface. A query for "Pokhara" must find places
+ * whose name, Nepali name, district or province matches — and the result is
+ * always the exact destination page, never a vague category.
+ */
 export default async function DestinationsPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const raw = await searchParams;
-  const flat: Record<string, string> = {};
-  for (const [key, value] of Object.entries(raw)) {
-    if (typeof value === "string") flat[key] = value;
-    else if (Array.isArray(value) && value.length) flat[key] = value[0]!;
-  }
+  const params = await searchParams;
+  const value = (key: string) => {
+    const raw = params[key];
+    return typeof raw === "string" ? raw : Array.isArray(raw) ? raw[0] ?? "" : "";
+  };
+  const province = value("province");
+  const district = value("district");
+  const q = value("q").trim().toLowerCase();
 
-  let filter;
-  try {
-    filter = parseDestinationFilter(flat);
-  } catch {
-    filter = parseDestinationFilter({});
-  }
+  const state = readContent();
+  const results = state.destinations.filter((entry) => {
+    if (province && entry.province !== province) return false;
+    if (district && entry.district !== district) return false;
+    if (!q) return true;
+    const haystack = [
+      entry.name,
+      entry.nepaliName,
+      entry.summary,
+      districtById(entry.district)?.name ?? "",
+      provinceById(entry.province)?.name ?? "",
+    ].join(" ").toLowerCase();
+    return haystack.includes(q);
+  });
 
-  const result = listDestinations(filter);
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(flat)) params.set(key, value);
+  const provinceName = provinceById(province)?.name;
+  const districtName = districtById(district)?.name;
 
   return (
     <div className="space-y-lg">
-      <PageBackdrop />
-
       <header className="max-w-3xl">
-        <p className="mb-xs text-sm font-medium uppercase tracking-wide text-primary">
-          All seven provinces
+        <p className="mb-xs text-sm font-medium uppercase tracking-wide text-foreground">
+          Nepal {provinceName ? `→ ${provinceName}` : ""} {districtName ? `→ ${districtName}` : ""}
         </p>
-        <h1 className="text-2xl font-semibold text-foreground">Destinations</h1>
+        <h1 className="text-3xl font-semibold text-foreground">Destinations</h1>
         <p className="mt-md text-base text-muted-foreground">
-          Start from the famous places, or filter down to the ones most visitors never reach.
+          {results.length} {results.length === 1 ? "place" : "places"} found
+          {q ? <> for “{q}”</> : null}. Every result links to the exact destination page.
         </p>
       </header>
 
-      <FilterProvider initial={filtersFromSearchParams(params)}>
-        <div className="space-y-sm">
-          <DestinationFilter resultCount={result.total} />
-          <ActiveFilterChips resultCount={result.total} />
+      <form action="/destinations" method="get" role="search" className="card grid gap-sm sm:grid-cols-4">
+        <div>
+          <label htmlFor="province" className="label">Province</label>
+          <select id="province" name="province" className="input" defaultValue={province}>
+            <option value="">All of Nepal</option>
+            {PROVINCES.map((item) => (
+              <option key={item.id} value={item.id}>{item.name}</option>
+            ))}
+          </select>
         </div>
-      </FilterProvider>
+        <div>
+          <label htmlFor="district" className="label">District</label>
+          <select id="district" name="district" className="input" defaultValue={district}>
+            <option value="">All districts</option>
+            {DISTRICTS.map((item) => (
+              <option key={item.id} value={item.id}>{item.name}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="q" className="label">Destination</label>
+          <input id="q" name="q" type="search" className="input" defaultValue={q} placeholder="e.g. Pokhara" />
+        </div>
+        <div className="flex items-end">
+          <button type="submit" className="btn-accent w-full">Search</button>
+        </div>
+      </form>
 
-      <div className="flex flex-wrap items-center gap-sm border-b border-border pb-sm">
-        <ResultsSummary total={result.total} page={result.page} pageSize={result.pageSize} />
-      </div>
-
-      {result.data.length === 0 ? (
+      {results.length === 0 ? (
         <EmptyState
-          title="No destinations match those filters"
-          description="Try removing a filter, or look at the hidden gems list instead."
-          action={
-            <Link href="/destinations/hidden" className="btn-secondary">
-              See hidden gems
-            </Link>
-          }
+          title="No destinations match"
+          description="No admin has added a place here yet. Try a wider search, or explore the map."
+          action={<Link href="/map" className="btn-secondary">Open the map</Link>}
         />
       ) : (
         <ul className="grid gap-md sm:grid-cols-2 lg:grid-cols-3">
-          {result.data.map((destination) => (
-            <li key={destination.slug}>
-              <DestinationCard destination={destination} href={`/destinations/${destination.slug}`} />
+          {results.map((entry) => (
+            <li key={entry.slug}>
+              <Link href={`/destinations/${entry.slug}`} className="card block transition-colors hover:border-primary">
+                <p className="text-lg font-semibold text-card-foreground">
+                  {entry.name}{" "}
+                  <span className="text-sm font-normal text-muted-foreground">{entry.nepaliName}</span>
+                </p>
+                <p className="mt-xs line-clamp-3 text-sm text-muted-foreground">{entry.summary}</p>
+                <p className="mt-sm text-xs text-muted-foreground">
+                  {districtById(entry.district)?.name ?? entry.district} ·{" "}
+                  {provinceById(entry.province)?.name ?? entry.province}
+                </p>
+              </Link>
             </li>
           ))}
         </ul>
       )}
-
-      <Pagination
-        page={result.page}
-        totalPages={result.totalPages}
-        total={result.total}
-        makeHref={(page) => buildHref(params, page)}
-      />
     </div>
   );
 }

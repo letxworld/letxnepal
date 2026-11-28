@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { BlogEditor } from "@/components/admin/blog-editor";
 import { fileBlogStore } from "@/lib/blog/file-store.server";
+import { readContent } from "@/lib/content/file-store.server";
 
 export const metadata: Metadata = {
   title: "Journal editor",
@@ -24,7 +25,7 @@ export default function BlogAdminPage() {
           local development; a database will replace it without changing the editor.
         </p>
       </header>
-      <BlogEditor initialPosts={fileBlogStore().all()} />
+      <BlogEditor initialPosts={fileBlogStore().all()} content={readContent()} />
     </div>
   );
 }

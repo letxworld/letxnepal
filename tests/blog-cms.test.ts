@@ -35,9 +35,9 @@ const draft = {
 };
 
 describe("post creation", () => {
-  it("requires a destination that exists in the seed catalogue", () => {
-    const result = createPost(blogAdmin, store(), { ...draft, destinationSlug: "nowhere" });
-    expect(result.ok).toBe(false);
+  it("accepts free-form posts with no destination", () => {
+    const result = createPost(blogAdmin, store(), { ...draft, destinationSlug: "" });
+    expect(result.ok).toBe(true);
   });
 
   it("sanitises HTML at the write boundary", () => {
